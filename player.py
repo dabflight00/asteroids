@@ -2,7 +2,7 @@ import pygame
 from pygame.sprite import Group
 import asteroid
 from circleshape import CircleShape
-from constants import PLAYER_RADIUS, LINE_WIDTH, PLAYER_SHOT_SPEED, PLAYER_SPEED, PLAYER_TURN_SPEED
+from constants import PLAYER_RADIUS, LINE_WIDTH, PLAYER_SHOOT_COOLDOWN_SECONDS, PLAYER_SHOT_SPEED, PLAYER_SPEED, PLAYER_TURN_SPEED
 from shot import Shot
 
 class Player(CircleShape):
@@ -11,6 +11,7 @@ class Player(CircleShape):
         self.image = pygame.Surface((PLAYER_RADIUS*2, PLAYER_RADIUS *2))
         self.rect = self.image.get_rect(center=(x, y))
         self.rotation = 0
+        self.shot_cooldown = 0
 
     def triangle(self):
         forward = pygame.Vector2(0, 1).rotate(self.rotation)
@@ -42,6 +43,7 @@ class Player(CircleShape):
             self.shoot()
 
         self.rect.center = self.position
+        self.shot_cooldown -= dt
 
     def move(self, dt):
         unit_vector = pygame.Vector2(0, 1)
@@ -50,8 +52,12 @@ class Player(CircleShape):
         self.position += rotated_with_speed_vector 
 
     def shoot(self):
-        shot = Shot(self.position[0], self.position[1], self.radius)
-        unit_vector = pygame.Vector2(0,1)
-        rotated_unit_vector = unit_vector.rotate(self.rotation)
-        shot.velocity = rotated_unit_vector
-        shot.velocity *= PLAYER_SHOT_SPEED
+        if self.shot_cooldown > 0:
+            pass
+        else:
+            shot = Shot(self.position[0], self.position[1], self.radius)
+            unit_vector = pygame.Vector2(0,1)
+            rotated_unit_vector = unit_vector.rotate(self.rotation)
+            shot.velocity = rotated_unit_vector
+            shot.velocity *= PLAYER_SHOT_SPEED
+            self.shot_cooldown = PLAYER_SHOOT_COOLDOWN_SECONDS
