@@ -5,6 +5,8 @@ from constants import PLAYER_RADIUS, LINE_WIDTH, PLAYER_SPEED, PLAYER_TURN_SPEED
 class Player(CircleShape):
     def __init__(self, x, y):
         super().__init__(x, y, PLAYER_RADIUS)
+        self.image = pygame.Surface((PLAYER_RADIUS*2, PLAYER_RADIUS *2))
+        self.rect = self.image.get_rect(center=(x, y))
         self.rotation = 0
 
     def triangle(self):
@@ -17,7 +19,7 @@ class Player(CircleShape):
         return [a, b, c]
     
     def draw(self, screen):
-        return pygame.draw.polygon(screen, "white", self.triangle(), LINE_WIDTH)
+        pygame.draw.polygon(screen, "white", self.triangle(), LINE_WIDTH)
 
     def rotate(self, dt):
         self.rotation += PLAYER_TURN_SPEED * dt 
@@ -33,6 +35,8 @@ class Player(CircleShape):
             self.move(dt)
         if keys[pygame.K_s]:
             self.move(-dt)
+
+        self.rect.center = self.position
 
     def move(self, dt):
         unit_vector = pygame.Vector2(0, 1)
